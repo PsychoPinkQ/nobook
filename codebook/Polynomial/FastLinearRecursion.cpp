@@ -1,22 +1,22 @@
-int FastLinearRecursion(vector <int> a, vector <int> c, ll k) {
-  // a_n = sigma c_j * a_{n - j - 1}, 0-based
-  // O(NlogNlogK), |a| = |c|
-  int n = sz(a);
-  if (k < n) return a[k];
-  vector <int> base(n + 1, 1);
-  for (int i = 0; i < n; ++i)
-    base[i] = sub(0, c[n - i - 1]);
-  vector <int> poly(n);
-  (n == 1 ? poly[0] = c[n - 1] : poly[1] = 1);
-  auto calc = [&](vector <int> p1, vector <int> p2) {
-    // O(n^2) bruteforce or O(nlogn) NTT
-    return Divide(Mul(p1, p2), base).second; };
-  vector <int> res(n, 0); res[0] = 1;
-  for (; k; k >>= 1, poly = calc(poly, poly)) {
-    if (k & 1) res = calc(res, poly);
+int FastLinearRecursion(Poly a, Poly c, ll k) {
+  // a_n = sigma c_j * a_{n-j-1}, 0-based
+  // O(d log d log k), |a| = |c| = d
+  int d = sz(a), n = 1;
+  if (k < d) return a[k];
+  while (n <= 2 * d) n <<= 1;
+  Poly q(d + 1, 1);
+  for (int i = 0; i < d; ++i) q[i + 1] = sub(0, c[i]);
+  Poly p = Mul(a, q, d);
+  for (; k; k >>= 1) {
+    p.resize(n), q.resize(n);
+    ntt(p), ntt(q);
+    for (int i = 0; i < n; ++i) p[i] = mul(p[i], q[i ^ (n >> 1)]);
+    for (int i = 0; i < n / 2; ++i)
+      q[i] = q[i + n / 2] = mul(q[i], q[i + n / 2]);
+    ntt(p, true), ntt(q, true);
+    for (int i = 0; i < d; ++i) p[i] = p[2 * i + (k & 1)];
+    for (int i = 0; i <= d; ++i) q[i] = q[2 * i];
+    p.resize(d), q.resize(d + 1);
   }
-  int ans = 0;
-  for (int i = 0; i < n; ++i)
-    ans = add(ans, mul(res[i], a[i]));
-  return ans;
+  return p[0];
 }
