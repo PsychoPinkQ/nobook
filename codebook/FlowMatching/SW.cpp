@@ -1,10 +1,10 @@
 template <typename T>
 struct SW { // 0-based
   const T INF = numeric_limits<T>::max() / 2;
+  int n;
   vector <vector <T>> g;
   vector <T> sum;
   vector <bool> vis, dead;
-  int n;
   T solve() {
     T ans = INF;
     for (int r = 0; r + 1 < n; ++r) {
@@ -14,7 +14,7 @@ struct SW { // 0-based
         int now = -1;
         for (int i = 0; i < n; ++i)
           if (!vis[i] && !dead[i] && 
-            (now == -1 || sum[now] > sum[i])) now = i;
+            (now == -1 || sum[now] < sum[i])) now = i;
         s = t, t = now;
         vis[now] = true, num++;
         for (int i = 0; i < n; ++i)
