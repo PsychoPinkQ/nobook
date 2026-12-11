@@ -1,10 +1,10 @@
 struct Splay {
   int pa[N], ch[N][2], sz[N], rt, _id;
-  ll v[N];
+  ll v[N]; // change newnode, lower_bound, insert to ll
   Splay() {}
   void init() {
     rt = 0, pa[0] = ch[0][0] = ch[0][1] = -1;
-    sz[0] = 1, v[0] = inf;
+    sz[0] = 1, v[0] = inf, _id = 1;
   }
   int newnode(int p, int x) {
     int id = _id++;
@@ -28,7 +28,7 @@ struct Splay {
       rotate(i);
     }
     rt = i;
-  } // 1f979b
+  } // 1f979b (currently wrong)
   int lower_bound(int x) {
     int i = rt, last = -1;
     while (true) {
